@@ -39,6 +39,12 @@ def load_substack():
                 pass
             posts.append({"title": field("title"), "dek": field("description"), "url": field("link"), "date": date})
         if posts:
+            # The feed only lists the newest 20 posts, so keep older saved ones too.
+            if os.path.exists(CACHE):
+                with open(CACHE, encoding="utf-8") as f:
+                    saved = json.load(f)
+                seen = {p["url"] for p in posts}
+                posts += [p for p in saved if p.get("url") not in seen]
             with open(CACHE, "w", encoding="utf-8") as f:
                 json.dump(posts, f, indent=1, ensure_ascii=False)
             return posts
